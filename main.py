@@ -1,7 +1,10 @@
+import os
+import time
 import pyttsx3
+import pyautogui
 import speech_recognition as sr
 from google import genai
-client = genai.Client(api_key="Your API Key")
+client = genai.Client(api_key="YOUR_API_KEY")
 
 
 def takeCommand():
@@ -35,6 +38,12 @@ def generate_response(prompt):
 
     return response.text
 
+def write_to_notepad(text):
+    os.system("start notepad")
+    time.sleep(2)
+    pyautogui.write(text, interval=0.01)
+    speak(text)
+
 
 input = ''
 speak("Hello, I am Jarvis. How can I help you today?")
@@ -42,11 +51,17 @@ while input != 'exit':
     input = takeCommand()
     print(f'User: {input}')
     print('Processing...')
-    response = generate_response(input)
-    modified_responce = ''
-    for chr in response:
-        if chr != '*':
-            modified_responce += chr
-    response = modified_responce
-    print(f'Jarvis: {response}')
-    speak(response)
+    if 'start' in input:
+        os.system(input)
+    else:
+        response = generate_response(input)
+        modified_responce = ''
+        for chr in response:
+            if chr != '*':
+                modified_responce += chr
+        response = modified_responce
+        if 'notepad' in input.lower():
+            write_to_notepad(response)
+        else:
+            print(f'Jarvis: {response}')
+            speak(response)
